@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Activity – Pack the Picnic Basket | TSB Design Hub</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --red-gloss: #d92626;
+      --red-deep: #9e1111;
+      --yellow-sun: #ffb703;
+      --orange-wave: #fb8500;
+      --cream-bg: #fff6ee;
+      --biscuit: #b07442;
+      --biscuit-dark: #7a471f;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Nunito', sans-serif;
+      background:
+        radial-gradient(circle at 14% 18%, #ffe7d6 0%, transparent 40%),
+        radial-gradient(circle at 86% 14%, #fff3cc 0%, transparent 38%),
+        radial-gradient(circle at 50% 86%, #ffd8be 0%, transparent 48%),
+        linear-gradient(180deg, #fffaf5 0%, #fff0e2 55%, #ffe2c8 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Animated Sprinkle Background Canvas */
+    #sprinklesCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Decorative bottom orange/yellow frosting waves */
+    .wave-bg {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 155px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Transparent Frosted Glass Card with glossy red border */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 4px solid var(--red-gloss);
+      box-shadow:
+        0 24px 60px rgba(158, 17, 17, 0.16),
+        0 4px 0 rgba(255, 255, 255, 0.9) inset,
+        0 -8px 24px rgba(251, 133, 0, 0.12) inset;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Glossy 3D Cake Title */
+    .cake-title {
+      background: linear-gradient(180deg, #ff5c5c 0%, #d92626 55%, #9e1111 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 0 #ffffff) drop-shadow(0 4px 6px rgba(158, 17, 17, 0.25));
+    }
+
+    /* 3D Activity Badge Icon */
+    .activity-badge {
+      background: linear-gradient(145deg, #ffe066 0%, #ffb703 55%, #e09f00 100%);
+      border: 2.5px solid #fff5cc;
+      box-shadow:
+        0 5px 0 #b87e00,
+        0 10px 18px rgba(224, 159, 0, 0.38),
+        0 2px 4px rgba(255, 255, 255, 0.8) inset;
+    }
+
+    /* 3D Tactile Item Pedestals */
+    .picnic-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.24s ease, opacity 0.35s ease;
+      z-index: 15;
+      perspective: 600px;
+    }
+
+    .picnic-item:hover {
+      transform: translateY(-6px) scale(1.08) rotateY(4deg);
+      filter: drop-shadow(0 12px 16px rgba(122, 71, 31, 0.22));
+    }
+
+    .picnic-item.selected {
+      transform: translateY(-7px) scale(1.12);
+      filter: drop-shadow(0 0 16px rgba(255, 183, 3, 0.9));
+    }
+
+    .picnic-item.packed {
+      opacity: 0.3;
+      transform: scale(0.76);
+      pointer-events: none;
+      filter: grayscale(0.25);
+    }
+
+    .item-stage {
+      width: 92px;
+      height: 92px;
+      border-radius: 28px;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 248, 240, 0.72) 65%, rgba(255, 232, 208, 0.55) 100%);
+      border: 2.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 12px 22px rgba(122, 71, 31, 0.14),
+        0 4px 0 rgba(255, 255, 255, 0.95) inset,
+        0 -4px 10px rgba(251, 133, 0, 0.1) inset;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: gentleFloat 3.6s ease-in-out infinite;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .picnic-item:nth-child(2) .item-stage { animation-delay: 0.45s; }
+    .picnic-item:nth-child(3) .item-stage { animation-delay: 0.9s; }
+    .picnic-item:nth-child(4) .item-stage { animation-delay: 1.35s; }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @media (min-width: 768px) {
+      .item-stage {
+        width: 112px;
+        height: 112px;
+        border-radius: 32px;
+      }
+    }
+
+    .picnic-item.selected .item-stage {
+      border-color: var(--yellow-sun);
+      box-shadow:
+        0 0 0 4px rgba(255, 183, 3, 0.38),
+        0 14px 26px rgba(217, 38, 38, 0.2),
+        0 4px 0 rgba(255, 255, 255, 1) inset;
+    }
+
+    /* Basket drop target */
+    .basket-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 14;
+      cursor: pointer;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.26s ease;
+    }
+
+    .basket-wrap.hover-drop {
+      transform: scale(1.08);
+      filter: drop-shadow(0 0 22px rgba(255, 183, 3, 0.9));
+    }
+
+    .basket-wrap.bounce {
+      animation: basketBounce 0.58s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes basketBounce {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.13, 0.9); }
+      65% { transform: scale(0.95, 1.07); }
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-4deg); }
+      40% { transform: translateX(8px) rotate(4deg); }
+      60% { transform: translateX(-6px) rotate(-3deg); }
+      80% { transform: translateX(6px) rotate(3deg); }
+    }
+
+    .shake-wrong {
+      animation: shakeWrong 0.45s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .pop-in {
+      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes dashMove {
+      to { stroke-dashoffset: -28; }
+    }
+
+    .guide-line {
+      stroke: rgba(122, 71, 31, 0.34);
+      stroke-width: 2.8;
+      stroke-dasharray: 6 7;
+      fill: none;
+    }
+
+    .connected-line {
+      stroke: url(#lineGrad);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 12 6;
+      animation: dashMove 1.1s linear infinite;
+      fill: none;
+      filter: drop-shadow(0 3px 5px rgba(217, 38, 38, 0.28));
+    }
+
+    .drawing-line {
+      stroke: #fb8500;
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      stroke-dasharray: 8 6;
+      animation: dashMove 0.55s linear infinite;
+      fill: none;
+    }
+
+    /* Confetti particles */
+    .confetti-sprinkle {
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 60;
+      animation: confettiFly 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes confettiFly {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.25); opacity: 0; }
+    }
+
+    /* Glossy 3D Button */
+    .btn-gloss {
+      background: linear-gradient(180deg, #ff5c5c 0%, #d92626 100%);
+      color: #fff;
+      border: 2.5px solid #fff;
+      box-shadow: 0 6px 0 #9e1111, 0 12px 22px rgba(217, 38, 38, 0.3);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-gloss:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #9e1111, 0 5px 10px rgba(217, 38, 38, 0.22);
+    }
+
+    .chip-cream {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid rgba(255, 183, 3, 0.78);
+      box-shadow: 0 4px 12px rgba(122, 71, 31, 0.12), 0 2px 0 #fff inset;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-5 md:p-6">
+
+  <!-- Animated Birthday Party Sprinkles Background -->
+  <canvas id="sprinklesCanvas"></canvas>
+
+  <!-- Orange & Yellow Frosting Waves matching the worksheet bottom -->
+  <svg class="wave-bg" viewBox="0 0 1440 155" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,90 C180,145 360,36 560,92 C760,148 960,52 1180,96 C1300,122 1380,86 1440,76 L1440,155 L0,155 Z" fill="#ffb703" opacity="0.9"></path>
+    <path d="M0,116 C220,72 420,150 680,110 C940,70 1160,146 1440,102 L1440,155 L0,155 Z" fill="#fb8500" opacity="0.95"></path>
+    <path d="M0,136 C280,162 560,112 840,138 C1120,164 1300,128 1440,135 L1440,155 L0,155 Z" fill="#ffe8cc" opacity="0.65"></path>
+  </svg>
+
+  <!-- Main Glass Activity Card -->
+  <main class="glass-card w-full max-w-5xl rounded-[34px] p-4 sm:p-6 md:p-7">
+
+    <!-- Header Row -->
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-2">
+      <div class="flex items-start gap-3">
+        <!-- 3D Activity Badge Icon -->
+        <div class="activity-badge w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 48 48" class="w-9 h-9 drop-shadow">
+            <defs>
+              <linearGradient id="blkR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient>
+              <linearGradient id="blkO" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fcd34d"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+              <linearGradient id="blkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5eead4"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+            </defs>
+            <rect x="8" y="7" width="13" height="13" rx="3.5" fill="url(#blkR)"/>
+            <rect x="25" y="7" width="13" height="13" rx="3.5" fill="url(#blkO)"/>
+            <rect x="8" y="24" width="13" height="13" rx="3.5" fill="url(#blkG)"/>
+            <circle cx="31.5" cy="30.5" r="6.5" fill="#fff" stroke="#7a471f" stroke-width="2.5"/>
+            <line x1="36.2" y1="35.2" x2="42" y2="41" stroke="#7a471f" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="29.5" cy="28.5" r="2" fill="#e0f2fe"/>
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl md:text-4xl font-bold leading-tight">
+            <span class="cake-title">Activity</span>
+            <span class="text-[#2b2d42]"> – Pack the picnic basket.</span>
+          </h1>
+          <p class="text-sm sm:text-base md:text-lg font-bold text-[#3a2e25] mt-1 leading-snug">
+            The ant is going to a picnic. Can you help it pack the stuff?<br class="hidden sm:inline" />
+            Draw a line from the things that start with the
+            <span class="inline-block px-2 py-0.5 rounded-lg bg-[#fff0e0] border border-[#fb8500]/60 text-[#d92626] font-display font-bold shadow-sm">/a/</span>
+            sound into the basket.
+          </p>
+        </div>
+      </div>
+
+      <!-- Progress & Controls -->
+      <div class="flex items-center gap-2 ml-auto">
+        <div id="progressBadge" class="chip-cream font-display font-bold text-[#7a471f] px-3.5 py-1.5 rounded-full text-sm sm:text-base flex items-center gap-1.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#fb8500]"></span>
+          <span id="progressText">0 / 4 Packed</span>
+        </div>
+
+        <button id="listenAgainBtn" type="button" aria-label="Listen Again"
+          class="chip-cream px-3 h-10 rounded-full flex items-center justify-center gap-1.5 text-xs sm:text-sm font-display font-bold text-[#d92626] hover:scale-105 transition cursor-pointer" title="Listen Again">
+          <span aria-hidden="true">🔊</span>
+          <span class="hidden sm:inline">Listen Again</span>
+        </button>
+
+        <button id="soundToggle" type="button" aria-label="Toggle Voice and Sound"
+          class="chip-cream px-3 h-10 rounded-full flex items-center justify-center gap-1 text-xs sm:text-sm font-display font-bold text-[#7a471f] hover:scale-105 transition cursor-pointer" title="Voice On/Off">
+          Voice: ON
+        </button>
+
+        <button id="resetTopBtn" type="button" aria-label="Reset Activity"
+          class="chip-cream w-10 h-10 rounded-full flex items-center justify-center text-base font-bold text-[#7a471f] hover:scale-105 transition cursor-pointer" title="Reset">
+          ↺
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Feedback Banner -->
+    <div id="feedbackBanner" class="min-h-[40px] flex items-center justify-center mb-2">
+      <div id="feedbackPill" class="px-4 py-1.5 rounded-full text-sm sm:text-base font-bold bg-white/85 text-[#7a471f] border-2 border-[#ffb703]/70 shadow-sm transition-all">
+        Drag a line or tap an item, then tap the basket!
+      </div>
+    </div>
+
+    <!-- Interactive Play Area -->
+    <section id="playArea" class="relative w-full min-h-[380px] sm:min-h-[420px] md:min-h-[440px] rounded-3xl bg-white/35 border-2 border-dashed border-[#d92626]/25 p-3 sm:p-5 overflow-hidden">
+
+      <!-- SVG Overlay for Guide Lines, Connected Lines & Live Drawing -->
+      <svg id="lineCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10">
+        <defs>
+          <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#d92626" />
+            <stop offset="50%" stop-color="#fb8500" />
+            <stop offset="100%" stop-color="#ffb703" />
+          </linearGradient>
+        </defs>
+        <g id="guideLinesGroup"></g>
+        <g id="connectedLinesGroup"></g>
+        <path id="activeLine" class="drawing-line" d="" style="display:none;"></path>
+      </svg>
+
+      <!-- Responsive 3-Column Layout: Left Items | Center Basket | Right Items -->
+      <div class="relative z-10 grid grid-cols-3 items-center h-full gap-2 sm:gap-4 min-h-[340px] sm:min-h-[380px]">
+
+        <!-- LEFT COLUMN (4 3D items: Ant, Apple, Beach Ball, Yellow Cup) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 justify-items-center items-center">
+
+          <!-- 1. 3D CUTE BROWN ANT (CORRECT - /a/) -->
+          <div class="picnic-item" data-id="ant" data-sound="a" data-name="Ant">
+            <div class="item-stage">
+              <svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-md">
+                <defs>
+                  <radialGradient id="antAbdomen" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#e07a3f"/>
+                    <stop offset="55%" stop-color="#9c4221"/>
+                    <stop offset="100%" stop-color="#4e1d0b"/>
+                  </radialGradient>
+                  <radialGradient id="antThorax" cx="35%" cy="28%" r="70%">
+                    <stop offset="0%" stop-color="#f09352"/>
+                    <stop offset="60%" stop-color="#b54d22"/>
+                    <stop offset="100%" stop-color="#5c210b"/>
+                  </radialGradient>
+                  <radialGradient id="antHead" cx="32%" cy="28%" r="70%">
+                    <stop offset="0%" stop-color="#ffaa66"/>
+                    <stop offset="55%" stop-color="#c95a24"/>
+                    <stop offset="100%" stop-color="#6a250a"/>
+                  </radialGradient>
+                  <radialGradient id="shadowSoft" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="rgba(78,29,11,0.32)"/>
+                    <stop offset="100%" stop-color="rgba(78,29,11,0)"/>
+                  </radialGradient>
+                </defs>
+                <!-- Ground contact shadow -->
+                <ellipse cx="60" cy="94" rx="40" ry="9" fill="url(#shadowSoft)"/>
+                <!-- Back Legs -->
+                <path d="M46 66 L36 86 M56 68 L52 89 M68 68 L74 89" stroke="#5c210b" stroke-width="5" stroke-linecap="round"/>
+                <!-- Segmented Abdomen -->
+                <ellipse cx="32" cy="64" rx="18" ry="13" transform="rotate(-14 32 64)" fill="url(#antAbdomen)"/>
+                <path d="M23 58 Q30 53 39 58" stroke="#ffd8b5" stroke-width="3" fill="none" opacity="0.45" stroke-linecap="round"/>
+                <!-- Thorax -->
+                <ellipse cx="55" cy="67" rx="11" ry="9" fill="url(#antThorax)"/>
+                <!-- Front Legs -->
+                <path d="M49 71 L38 89 M60 72 L62 91 M72 69 L84 87" stroke="#7a2c0e" stroke-width="4.5" stroke-linecap="round"/>
+                <!-- 3D Glossy Head -->
+                <circle cx="78" cy="52" r="20" fill="url(#antHead)"/>
+                <ellipse cx="72" cy="40" rx="8" ry="4" transform="rotate(-22 72 40)" fill="#fff" opacity="0.42"/>
+                <!-- Antennae -->
+                <path d="M84 35 Q92 18 103 24" stroke="#6a250a" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <circle cx="103" cy="24" r="3" fill="#c95a24"/>
+                <path d="M74 34 Q72 16 61 19" stroke="#6a250a" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <circle cx="61" cy="19" r="3" fill="#c95a24"/>
+                <!-- Glossy Eyes with Catchlights -->
+                <ellipse cx="83" cy="50" rx="4.2" ry="5" fill="#1e1510"/>
+                <circle cx="81.6" cy="48" r="1.7" fill="#fff"/>
+                <ellipse cx="71" cy="51" rx="4" ry="4.7" fill="#1e1510"/>
+                <circle cx="69.6" cy="49" r="1.6" fill="#fff"/>
+                <!-- Rosy cheeks & cute smile -->
+                <ellipse cx="66" cy="57" rx="4" ry="2.2" fill="#ff8a65" opacity="0.65"/>
+                <ellipse cx="89" cy="56" rx="3.5" ry="2" fill="#ff8a65" opacity="0.65"/>
+                <path d="M72 60 Q78 66 84 59" stroke="#4e1d0b" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="mt-1.5 text-xs sm:text-sm font-display font-bold text-[#5c2c16] bg-white/90 px-3 py-0.5 rounded-full shadow-sm border border-[#ffb703]/40">Ant</span>
+          </div>
+
+          <!-- 2. 3D GLOSSY RED APPLE (CORRECT - /a/) -->
+          <div class="picnic-item" data-id="apple" data-sound="a" data-name="Apple">
+            <div class="item-stage">
+              <svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-md">
+                <defs>
+                  <radialGradient id="appleBody" cx="35%" cy="32%" r="68%">
+                    <stop offset="0%" stop-color="#ff6b6b"/>
+                    <stop offset="32%" stop-color="#e61c24"/>
+                    <stop offset="76%" stop-color="#a8071a"/>
+                    <stop offset="100%" stop-color="#61020c"/>
+                  </radialGradient>
+                  <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#80ed99"/>
+                    <stop offset="55%" stop-color="#38a3a5"/>
+                    <stop offset="100%" stop-color="#1b4332"/>
+                  </linearGradient>
+                  <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#8d5524"/>
+                    <stop offset="50%" stop-color="#5c3310"/>
+                    <stop offset="100%" stop-color="#3b1f08"/>
+                  </linearGradient>
+                </defs>
+                <!-- Contact shadow -->
+                <ellipse cx="60" cy="96" rx="28" ry="8" fill="rgba(97,2,12,0.28)"/>
+                <!-- 3D Plump Apple Body -->
+                <path d="M60 34 C42 20 20 34 22 62 C24 88 43 99 60 92 C77 99 96 88 98 62 C100 34 78 20 60 34 Z" fill="url(#appleBody)"/>
+                <!-- Top dimple AO -->
+                <ellipse cx="60" cy="36" rx="14" ry="5" fill="rgba(97,2,12,0.55)"/>
+                <!-- Glossy curved window reflection -->
+                <path d="M36 44 C30 56 32 70 40 78 C43 79 46 76 44 72 C39 64 39 54 43 46 C44 43 39 40 36 44 Z" fill="#fff" opacity="0.52"/>
+                <circle cx="48" cy="40" r="3.5" fill="#fff" opacity="0.65"/>
+                <!-- 3D Stem -->
+                <path d="M58 36 Q60 18 68 15" stroke="url(#stemGrad)" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+                <!-- 3D Glossy Leaf -->
+                <path d="M61 25 Q82 10 92 26 Q77 37 61 25 Z" fill="url(#leafGrad)"/>
+                <path d="M65 25 Q77 20 88 26" stroke="#c7f9cc" stroke-width="2" fill="none" opacity="0.7" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="mt-1.5 text-xs sm:text-sm font-display font-bold text-[#5c2c16] bg-white/90 px-3 py-0.5 rounded-full shadow-sm border border-[#ffb703]/40">Apple</span>
+          </div>
+
+          <!-- 3. 3D BLUE & WHITE BEACH BALL (INCORRECT) -->
+          <div class="picnic-item" data-id="ball" data-sound="other" data-name="Beach Ball">
+            <div class="item-stage">
+              <svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-md">
+                <defs>
+                  <radialGradient id="ballWhite" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="68%" stop-color="#e2e8f0"/>
+                    <stop offset="100%" stop-color="#94a3b8"/>
+                  </radialGradient>
+                  <radialGradient id="ballBlue" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#7dd3fc"/>
+                    <stop offset="48%" stop-color="#0284c7"/>
+                    <stop offset="100%" stop-color="#0c4a6e"/>
+                  </radialGradient>
+                  <radialGradient id="ballShine" cx="30%" cy="24%" r="55%">
+                    <stop offset="0%" stop-color="rgba(255,255,255,0.8)"/>
+                    <stop offset="50%" stop-color="rgba(255,255,255,0.18)"/>
+                    <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+                  </radialGradient>
+                  <clipPath id="ballClip">
+                    <circle cx="60" cy="58" r="36"/>
+                  </clipPath>
+                </defs>
+                <!-- Contact shadow -->
+                <ellipse cx="60" cy="95" rx="28" ry="8" fill="rgba(12,74,110,0.28)"/>
+                <!-- 3D Sphere with curved panels -->
+                <g clip-path="url(#ballClip)">
+                  <circle cx="60" cy="58" r="36" fill="url(#ballWhite)"/>
+                  <path d="M60 22 C38 36 32 70 48 94 L20 94 L20 22 Z" fill="url(#ballBlue)"/>
+                  <path d="M60 22 C82 36 88 70 72 94 L100 94 L100 22 Z" fill="url(#ballBlue)"/>
+                  <circle cx="60" cy="50" r="8.5" fill="url(#ballWhite)" stroke="#0284c7" stroke-width="2"/>
+                  <!-- Glossy spherical overlay -->
+                  <circle cx="60" cy="58" r="36" fill="url(#ballShine)"/>
+                </g>
+              </svg>
+            </div>
+            <span class="mt-1.5 text-xs sm:text-sm font-display font-bold text-[#5c2c16] bg-white/90 px-3 py-0.5 rounded-full shadow-sm border border-[#ffb703]/40">Ball</span>
+          </div>
+
+          <!-- 4. 3D CUTE YELLOW SMILING CUP (INCORRECT) -->
+          <div class="picnic-item" data-id="cup" data-sound="other" data-name="Yellow Cup">
+            <div class="item-stage">
+              <svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-md">
+                <defs>
+                  <linearGradient id="cupBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#fff3b0"/>
+                    <stop offset="30%" stop-color="#ffd166"/>
+                    <stop offset="75%" stop-color="#f59e0b"/>
+                    <stop offset="100%" stop-color="#b45309"/>
+                  </linearGradient>
+                  <radialGradient id="cupRim" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fef3c7"/>
+                    <stop offset="80%" stop-color="#fcd34d"/>
+                    <stop offset="100%" stop-color="#d97706"/>
+                  </radialGradient>
+                </defs>
+                <!-- Contact shadow -->
+                <ellipse cx="56" cy="95" rx="30" ry="8" fill="rgba(180,83,9,0.28)"/>
+                <!-- 3D Rounded Handle -->
+                <path d="M80 48 C102 46 104 78 78 76" stroke="#d97706" stroke-width="11" fill="none" stroke-linecap="round"/>
+                <path d="M80 48 C102 46 104 78 78 76" stroke="#ffd166" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+                <!-- 3D Ceramic Body -->
+                <path d="M26 42 H86 V68 C86 86 73 95 56 95 C39 95 26 86 26 68 Z" fill="url(#cupBody)"/>
+                <!-- Glossy highlight strip -->
+                <path d="M35 48 V70 C35 79 40 84 44 86" stroke="#fff" stroke-width="4.5" fill="none" opacity="0.55" stroke-linecap="round"/>
+                <!-- Cup Rim & Interior -->
+                <ellipse cx="56" cy="42" rx="30" ry="8.5" fill="url(#cupRim)"/>
+                <ellipse cx="56" cy="42" rx="23" ry="5.5" fill="#d97706" opacity="0.45"/>
+                <!-- Cute 3D Face -->
+                <ellipse cx="46" cy="66" rx="3.8" ry="4.5" fill="#2b1b12"/>
+                <circle cx="44.8" cy="64.5" r="1.4" fill="#fff"/>
+                <ellipse cx="66" cy="66" rx="3.8" ry="4.5" fill="#2b1b12"/>
+                <circle cx="64.8" cy="64.5" r="1.4" fill="#fff"/>
+                <ellipse cx="39" cy="72" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.55"/>
+                <ellipse cx="73" cy="72" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.55"/>
+                <path d="M50 74 Q56 80 62 74" stroke="#4a2810" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="mt-1.5 text-xs sm:text-sm font-display font-bold text-[#5c2c16] bg-white/90 px-3 py-0.5 rounded-full shadow-sm border border-[#ffb703]/40">Cup</span>
+          </div>
+
+        </div>
+
+        <!-- CENTER COLUMN: 3D OPEN WICKER PICNIC BASKET WITH RED GINGHAM CLOTH -->
+        <div id="picnicBasket" class="basket-wrap" role="button" aria-label="Picnic Basket Drop Zone">
+          <div class="relative w-36 h-36 sm:w-48 sm:h-48 md:w-56 md:h-56 flex items-center justify-center">
+            <svg viewBox="0 0 260 230" class="w-full h-full drop-shadow-2xl">
+              <defs>
+                <pattern id="gingham3D" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <rect width="16" height="16" fill="#fff5f5"/>
+                  <rect width="8" height="16" fill="#e63946" opacity="0.5"/>
+                  <rect width="16" height="8" fill="#e63946" opacity="0.5"/>
+                </pattern>
+                <linearGradient id="wickerBase" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#eab376"/>
+                  <stop offset="50%" stop-color="#c97d3b"/>
+                  <stop offset="100%" stop-color="#87481a"/>
+                </linearGradient>
+                <linearGradient id="wickerLid" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f3c68f"/>
+                  <stop offset="60%" stop-color="#c97d3b"/>
+                  <stop offset="100%" stop-color="#7a3e13"/>
+                </linearGradient>
+                <linearGradient id="handleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#f5cfa0"/>
+                  <stop offset="55%" stop-color="#be7334"/>
+                  <stop offset="100%" stop-color="#6b340f"/>
+                </linearGradient>
+              </defs>
+              <!-- Soft Ground Contact Shadow -->
+              <ellipse cx="130" cy="212" rx="92" ry="14" fill="rgba(107,52,15,0.28)"/>
+              <!-- Open Angled 3D Lid -->
+              <path d="M44 96 L92 26 L196 34 L216 102 Z" fill="url(#wickerLid)" stroke="#6b340f" stroke-width="4" stroke-linejoin="round"/>
+              <!-- Lid woven sheen -->
+              <path d="M68 78 L194 84 M80 60 L192 66 M92 44 L188 50" stroke="#7a3e13" stroke-width="3" opacity="0.38"/>
+              <!-- Curved 3D Handle with highlight -->
+              <path d="M60 112 C60 22 200 22 200 112" fill="none" stroke="url(#handleGrad)" stroke-width="14" stroke-linecap="round"/>
+              <path d="M66 100 C68 32 192 32 194 100" fill="none" stroke="#ffe5c4" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+              <!-- Inside red gingham liner -->
+              <path d="M36 108 L224 108 L206 188 L54 188 Z" fill="url(#gingham3D)" stroke="#6b340f" stroke-width="3"/>
+              <!-- Basket 3D Woven Body -->
+              <path d="M38 118 L222 118 L204 198 C202 206 196 210 188 210 L72 210 C64 210 58 206 56 198 Z" fill="url(#wickerBase)" stroke="#6b340f" stroke-width="4"/>
+              <!-- Woven Horizontal & Vertical Highlights/Shadows -->
+              <path d="M42 138 H218 M46 158 H214 M50 178 H210 M54 196 H206" stroke="#6b340f" stroke-width="4" opacity="0.55"/>
+              <path d="M42 134 H218 M46 154 H214 M50 174 H210 M54 192 H206" stroke="#ffe5c4" stroke-width="2" opacity="0.4"/>
+              <path d="M74 118 L82 210 M108 118 L112 210 M148 118 L144 210 M184 118 L174 210" stroke="#6b340f" stroke-width="3.5" opacity="0.45"/>
+              <!-- Draped Red-and-White Gingham Flap -->
+              <path d="M90 114 L168 114 L132 174 Z" fill="url(#gingham3D)" stroke="#a4161a" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- Top Rim with 3D Bevel -->
+              <rect x="28" y="106" width="204" height="16" rx="8" fill="url(#handleGrad)" stroke="#6b340f" stroke-width="3.5"/>
+              <rect x="36" y="109" width="188" height="4" rx="2" fill="#ffe5c4" opacity="0.55"/>
+            </svg>
+            <!-- Packed Count Mini Tokens -->
+            <div id="packedBadges" class="absolute -bottom-1 flex gap-1.5"></div>
+          </div>
+          <span class="font-display font-bold text-xs sm:text-sm text-[#7a471f] bg-white/95 border-2 border-[#ffb703] px-3.5 py-0.5 rounded-full shadow-md mt-1">
+            Picnic Basket
+          </span>
+        </div>
+
+        <!-- RIGHT COLUMN (4 3D items: Anchor, Teddy Bear, Astronaut, Hot-Cocoa Mug) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 justify-items-center items-center">
+
+          <!-- 5. 3D METALLIC SILVER ANCHOR (CORRECT - /a/) -->
+          <div class="picnic-item" data-id="anchor" data-sound="a" data-name="Anchor">
+            <div class="item-stage">
+              <svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-md">
+                <defs>
+                  <linearGradient id="steelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f1f5f9"/>
+                    <stop offset="35%" stop-color="#94a3b8"/>
+                    <stop offset="72%" stop-color="#475569"/>
+                    <stop offset="100%" stop-color="#1e293b"/>
+                  </linearGradient>
+                  <linearGradient id="ropeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f4d0a4"/>
+                    <stop offset="55%" stop-color="#c68b59"/>
+                    <stop offset="100%" stop-color="#6b3f1c"/>
+                  </linearGradient>
+                </defs>
+                <!-- Contact shadow -->
+                <ellipse cx="60" cy="97" rx="30" ry="7.5" fill="rgba(30,41,59,0.28)"/>
+                <!-- Top Ring -->
+                <circle cx="60" cy="24" r="10.5" fill="none" stroke="url(#steelGrad)" stroke-width="7"/>
+                <!-- Shaft & Crossbar -->
+                <line x1="60" y1="34" x2="60" y2="90" stroke="url(#steelGrad)" stroke-width="10" stroke-linecap="round"/>
+                <line x1="36" y1="48" x2="84" y2="48" stroke="url(#steelGrad)" stroke-width="8.5" stroke-linecap="round"/>
+                <!-- Curved Flukes -->
+                <path d="M26 70 C26 96 94 96 94 70" fill="none" stroke="url(#steelGrad)" stroke-width="10" stroke-linecap="round"/>
+                <polygon points="18,74 28,58 36,74" fill="#64748b"/>
+                <polygon points="102,74 92,58 84,74" fill="#475569"/>
+                <!-- Metallic Specular Shine -->
+                <line x1="57" y1="38" x2="57" y2="82" stroke="#fff" stroke-width="2.5" opacity="0.55" stroke-linecap="round"/>
+                <!-- Coiled 3D Tan Rope -->
+                <path d="M46 34 C58 46 72 52 72 64 C72 72 52 62 48 72" stroke="url(#ropeGrad)" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+                <path d="M46 34 C58 46 72 52 72 64" stroke="#ffe8cc" stroke-width="1.8" fill="none" opacity="0.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="mt-1.5 text-xs sm:text-sm font-display font-bold text-[#5c2c16] bg-white/90 px-3 py-0.5 rounded-full shadow-sm border border-[#ffb703]/40">Anchor</span>
+          </div>
+
+          <!-- 6. 3D PLUSH BROWN TEDDY BEAR (INCORRECT) -->
+          <div class="picnic-item" data-id="teddy" data-sound="other" data-name="Teddy Bear">
+            <div class="item-stage">
+              <svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-md">
+                <defs>
+                  <radialGradient id="furGrad" cx="36%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#d49562"/>
+                    <stop offset="55%" stop-color="#a16032"/>
+                    <stop offset="100%" stop-color="#5c2e12"/>
+                  </radialGradient>
+                  <radialGradient id="muzzleGrad" cx="40%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="#fae1c3"/>
+                    <stop offset="70%" stop-color="#dfb07c"/>
+                    <stop offset="100%" stop-color="#a4693d"/>
+                  </radialGradient>
+                </defs>
+                <!-- Contact shadow -->
+                <ellipse cx="60" cy="98" rx="30" ry="7.5" fill="rgba(92,46,18,0.28)"/>
+                <!-- Ears -->
+                <circle cx="38" cy="28" r="11" fill="url(#furGrad)"/>
+                <circle cx="82" cy="28" r="11" fill="url(#furGrad)"/>
+                <circle cx="38" cy="28" r="5.5" fill="url(#muzzleGrad)"/>
+                <circle cx="82" cy="28" r="5.5" fill="url(#muzzleGrad)"/>
+                <!-- Arms & Legs -->
+                <ellipse cx="32" cy="70" rx="10" ry="15" transform="rotate(24 32 70)" fill="url(#furGrad)"/>
+                <ellipse cx="88" cy="70" rx="10" ry="15" transform="rotate(-24 88 70)" fill="url(#furGrad)"/>
+                <ellipse cx="42" cy="90" rx="11" ry="8" fill="url(#furGrad)"/>
+                <ellipse cx="78" cy="90" rx="11" ry="8" fill="url(#furGrad)"/>
+                <ellipse cx="42" cy="90" rx="6" ry="4.5" fill="url(#muzzleGrad)"/>
+                <ellipse cx="78" cy="90" rx="6" ry="4.5" fill="url(#muzzleGrad)"/>
+                <!-- Plush Belly -->
+                <ellipse cx="60" cy="76" rx="23" ry="20" fill="url(#furGrad)"/>
+                <ellipse cx="60" cy="77" rx="12" ry="11" fill="url(#muzzleGrad)"/>
+                <!-- Head & Muzzle -->
+                <circle cx="60" cy="44" r="22" fill="url(#furGrad)"/>
+                <ellipse cx="60" cy="50" rx="10.5" ry="8" fill="url(#muzzleGrad)"/>
+                <!-- Button eyes & stitched nose -->
+                <circle cx="51" cy="39" r="3.4" fill="#1e1510"/>
+                <circle cx="49.8" cy="37.8" r="1.2" fill="#fff"/>
+                <circle cx="69" cy="39" r="3.4" fill="#1e1510"/>
+                <circle cx="67.8" cy="37.8" r="1.2" fill="#fff"/>
+                <ellipse cx="60" cy="47" rx="4.2" ry="3" fill="#2b1b12"/>
+                <path d="M56 52 Q60 56 64 52" stroke="#3b1f08" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="mt-1.5 text-xs sm:text-sm font-display font-bold text-[#5c2c16] bg-white/90 px-3 py-0.5 rounded-full shadow-sm border border-[#ffb703]/40">Teddy</span>
+          </div>
+
+          <!-- 7. 3D CUTE ASTRONAUT (CORRECT - /a/) -->
+          <div class="picnic-item" data-id="astronaut" data-sound="a" data-name="Astronaut">
+            <div class="item-stage">
+              <svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-md">
+                <defs>
+                  <radialGradient id="suitGrad" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="65%" stop-color="#e2e8f0"/>
+                    <stop offset="100%" stop-color="#94a3b8"/>
+                  </radialGradient>
+                  <radialGradient id="visorGrad" cx="32%" cy="26%" r="75%">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="35%" stop-color="#1e3a8a"/>
+                    <stop offset="85%" stop-color="#0f172a"/>
+                    <stop offset="100%" stop-color="#020617"/>
+                  </radialGradient>
+                </defs>
+                <!-- Contact shadow -->
+                <ellipse cx="60" cy="98" rx="26" ry="7" fill="rgba(15,23,42,0.25)"/>
+                <!-- Arms & Gloves -->
+                <line x1="38" y1="68" x2="24" y2="78" stroke="url(#suitGrad)" stroke-width="11" stroke-linecap="round"/>
+                <circle cx="24" cy="78" r="6" fill="#64748b"/>
+                <line x1="82" y1="68" x2="96" y2="58" stroke="url(#suitGrad)" stroke-width="11" stroke-linecap="round"/>
+                <circle cx="96" cy="58" r="6" fill="#64748b"/>
+                <!-- Legs & Boots -->
+                <rect x="44" y="84" width="12" height="14" rx="5" fill="#64748b"/>
+                <rect x="64" y="84" width="12" height="14" rx="5" fill="#64748b"/>
+                <!-- Chunky Torso -->
+                <rect x="38" y="60" width="44" height="32" rx="14" fill="url(#suitGrad)" stroke="#cbd5e1" stroke-width="2"/>
+                <!-- Chest Control Panel -->
+                <rect x="48" y="67" width="24" height="13" rx="3.5" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                <circle cx="53" cy="73.5" r="2.6" fill="#ef4444"/>
+                <circle cx="60" cy="73.5" r="2.6" fill="#22c55e"/>
+                <circle cx="67" cy="73.5" r="2.6" fill="#3b82f6"/>
+                <!-- 3D Round Helmet -->
+                <circle cx="60" cy="40" r="24" fill="url(#suitGrad)" stroke="#cbd5e1" stroke-width="2"/>
+                <!-- Glossy Dark Reflective Space Visor -->
+                <rect x="42" y="28" width="36" height="24" rx="12" fill="url(#visorGrad)"/>
+                <path d="M47 34 Q56 30 64 36" stroke="#bae6fd" stroke-width="3.5" fill="none" opacity="0.7" stroke-linecap="round"/>
+                <circle cx="68" cy="41" r="2" fill="#e0f2fe" opacity="0.65"/>
+              </svg>
+            </div>
+            <span class="mt-1.5 text-xs sm:text-sm font-display font-bold text-[#5c2c16] bg-white/90 px-3 py-0.5 rounded-full shadow-sm border border-[#ffb703]/40">Astronaut</span>
+          </div>
+
+          <!-- 8. 3D YELLOW HOT-COCOA MUG (INCORRECT) -->
+          <div class="picnic-item" data-id="mug" data-sound="other" data-name="Cocoa Mug">
+            <div class="item-stage">
+              <svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-md">
+                <defs>
+                  <linearGradient id="cocoaSwirl" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#8d5524"/>
+                    <stop offset="50%" stop-color="#5a2d0c"/>
+                    <stop offset="100%" stop-color="#2e1404"/>
+                  </linearGradient>
+                </defs>
+                <!-- Contact shadow -->
+                <ellipse cx="56" cy="96" rx="30" ry="8" fill="rgba(180,83,9,0.28)"/>
+                <!-- 3D Rounded Handle -->
+                <path d="M80 54 C102 52 104 82 78 80" stroke="#d97706" stroke-width="11" fill="none" stroke-linecap="round"/>
+                <path d="M80 54 C102 52 104 82 78 80" stroke="#ffd166" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+                <!-- 3D Glossy Chocolate Swirl Mound -->
+                <path d="M30 48 C28 34 48 32 54 22 C58 14 66 22 64 28 C78 28 84 38 82 48 Z" fill="url(#cocoaSwirl)"/>
+                <path d="M38 40 Q48 34 56 36" stroke="#d49562" stroke-width="3" fill="none" opacity="0.55" stroke-linecap="round"/>
+                <path d="M52 28 Q58 24 62 28" stroke="#f0c097" stroke-width="2.2" fill="none" opacity="0.6" stroke-linecap="round"/>
+                <!-- 3D Ceramic Mug Body -->
+                <path d="M26 48 H86 V70 C86 88 73 96 56 96 C39 96 26 88 26 70 Z" fill="url(#cupBody)"/>
+                <path d="M35 54 V72 C35 81 40 85 44 87" stroke="#fff" stroke-width="4.5" fill="none" opacity="0.52" stroke-linecap="round"/>
+                <!-- Cute 3D Face -->
+                <ellipse cx="46" cy="70" rx="3.8" ry="4.5" fill="#2b1b12"/>
+                <circle cx="44.8" cy="68.5" r="1.4" fill="#fff"/>
+                <ellipse cx="66" cy="70" rx="3.8" ry="4.5" fill="#2b1b12"/>
+                <circle cx="64.8" cy="68.5" r="1.4" fill="#fff"/>
+                <ellipse cx="39" cy="76" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.55"/>
+                <ellipse cx="73" cy="76" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.55"/>
+                <path d="M50 78 Q56 84 62 78" stroke="#4a2810" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="mt-1.5 text-xs sm:text-sm font-display font-bold text-[#5c2c16] bg-white/90 px-3 py-0.5 rounded-full shadow-sm border border-[#ffb703]/40">Cocoa Mug</span>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Subtle Brand Footer -->
+    <footer class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-[#7a471f]/85 px-1">
+      <span>Find all 4 items starting with the <strong>/a/</strong> sound!</span>
+      <span class="font-display">Designed by <strong class="text-[#d92626]">TSB Design Hub</strong></span>
+    </footer>
+  </main>
+
+  <!-- Celebration Modal -->
+  <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/35 backdrop-blur-sm">
+    <div class="glass-card pop-in w-full max-w-md rounded-[32px] p-6 sm:p-8 text-center">
+      <h2 class="font-display text-3xl sm:text-4xl font-bold cake-title">Hooray! Picnic Basket Packed!</h2>
+      <p class="font-bold text-[#5c2c16] mt-3 text-base sm:text-lg">
+        Awesome job! You found all 4 <span class="text-[#d92626]">/a/</span> items:<br />
+        <strong>Ant, Apple, Anchor &amp; Astronaut!</strong>
+      </p>
+      <div class="flex justify-center gap-3 my-5">
+        <span class="inline-block w-5 h-5 rounded-full bg-[#ffb703] shadow"></span>
+        <span class="inline-block w-6 h-6 rounded-full bg-[#d92626] shadow"></span>
+        <span class="inline-block w-5 h-5 rounded-full bg-[#fb8500] shadow"></span>
+      </div>
+      <button id="playAgainBtn" type="button" class="btn-gloss font-display text-lg font-bold px-8 py-3 rounded-full cursor-pointer">
+        Play Again
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       1. Animated Birthday Party Sprinkles BG
+       ========================================= */
+    const sCanvas = document.getElementById('sprinklesCanvas');
+    const sCtx = sCanvas.getContext('2d');
+    const sprinkleColors = ['#ff85a2', '#7dd3fc', '#ffd166', '#fb8500', '#6ee7b7', '#ffffff'];
+    let sprinkles = [];
+
+    function resizeSprinkles() {
+      sCanvas.width = window.innerWidth;
+      sCanvas.height = window.innerHeight;
+    }
+
+    function initSprinkles() {
+      resizeSprinkles();
+      const count = Math.min(90, Math.floor((window.innerWidth * window.innerHeight) / 13500));
+      sprinkles = Array.from({ length: count }, () => ({
+        x: Math.random() * sCanvas.width,
+        y: Math.random() * sCanvas.height,
+        w: 14 + Math.random() * 14,
+        h: 5.5 + Math.random() * 4,
+        angle: Math.random() * Math.PI * 2,
+        vAngle: (Math.random() - 0.5) * 0.022,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: 0.38 + Math.random() * 0.72,
+        color: sprinkleColors[Math.floor(Math.random() * sprinkleColors.length)],
+        opacity: 0.65 + Math.random() * 0.32
+      }));
+    }
+
+    function drawSprinkles() {
+      sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+      for (const sp of sprinkles) {
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.angle += sp.vAngle;
+
+        if (sp.y > sCanvas.height + 24) {
+          sp.y = -24;
+          sp.x = Math.random() * sCanvas.width;
+        }
+        if (sp.x > sCanvas.width + 24) sp.x = -24;
+        if (sp.x < -24) sp.x = sCanvas.width + 24;
+
+        sCtx.save();
+        sCtx.translate(sp.x, sp.y);
+        sCtx.rotate(sp.angle);
+        sCtx.globalAlpha = sp.opacity;
+        sCtx.fillStyle = sp.color;
+        const r = sp.h / 2;
+        sCtx.beginPath();
+        sCtx.roundRect(-sp.w / 2, -sp.h / 2, sp.w, sp.h, r);
+        sCtx.fill();
+        sCtx.fillStyle = 'rgba(255,255,255,0.5)';
+        sCtx.beginPath();
+        sCtx.roundRect(-sp.w / 3, -sp.h / 3, sp.w * 0.65, sp.h * 0.28, r);
+        sCtx.fill();
+        sCtx.restore();
+      }
+      requestAnimationFrame(drawSprinkles);
+    }
+
+    /* =========================================
+       2. Web Audio API + Soft Female Teacher Voice
+       ========================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+    let preferredFemaleVoice = null;
+    let hasSpokenWelcome = false;
+
+    const OPENING_PROMPT = 'The ant is going to a picnic. Can you help it pack the stuff? Draw a line from the things that start with the a sound into the basket.';
+
+    function selectFemaleVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || !voices.length) return null;
+
+      // 1. Prioritize Pakistani / South Asian English female voices first
+      const regionalFemale = voices.find(v => {
+        const lang = (v.lang || '').toLowerCase();
+        const name = (v.name || '').toLowerCase();
+        return (lang === 'en-pk' || lang === 'en-in' || name.includes('pakistan') || name.includes('india')) &&
+          /heera|neerja|priya|veena|raveena|kavya|ananya|aisha|sana|uzma|female|woman|girl/i.test(name);
+      });
+      if (regionalFemale) return regionalFemale;
+
+      // 2. Any Pakistani / South Asian English voice (excluding clearly male names)
+      const regionalAny = voices.find(v => {
+        const lang = (v.lang || '').toLowerCase();
+        const name = (v.name || '').toLowerCase();
+        return (lang === 'en-pk' || lang === 'en-in') &&
+          !/ravi|prabhat|madhav|asad|salman|male|man|boy/i.test(name);
+      });
+      if (regionalAny) return regionalAny;
+
+      // 3. Natural, fresh young English female voices as fallback
+      const preferredNames = [
+        'Microsoft Neerja',
+        'Microsoft Heera',
+        'Google हिन्दी',
+        'Google UK English Female',
+        'Google US English Female',
+        'Microsoft Aria',
+        'Microsoft Jenny',
+        'Microsoft Libby',
+        'Microsoft Zira',
+        'Samantha',
+        'Karen',
+        'Moira',
+        'Victoria',
+        'Fiona',
+        'Tessa',
+        'Serena'
+      ];
+
+      for (const name of preferredNames) {
+        const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en') && v.name.toLowerCase().includes(name.toLowerCase()));
+        if (match) return match;
+      }
+
+      // 4. Fallback: any English voice labeled female
+      const femaleFallback = voices.find(v =>
+        v.lang && v.lang.toLowerCase().startsWith('en') &&
+        /female|woman|girl/i.test(v.name)
+      );
+      if (femaleFallback) return femaleFallback;
+
+      // 5. Final fallback: any English voice
+      return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) || voices[0];
+    }
+
+    if ('speechSynthesis' in window) {
+      preferredFemaleVoice = selectFemaleVoice();
+      window.speechSynthesis.onvoiceschanged = () => {
+        preferredFemaleVoice = selectFemaleVoice();
+      };
+    }
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.36);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.08);
+          osc.stop(ctx.currentTime + i * 0.08 + 0.38);
+        });
+      } catch (e) {}
+    }
+
+    function playFanfare() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.1);
+          gain.gain.setValueAtTime(0.16, ctx.currentTime + i * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.1);
+          osc.stop(ctx.currentTime + i * 0.1 + 0.58);
+        });
+      } catch (e) {}
+    }
+
+    function playBoop() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(145, ctx.currentTime + 0.22);
+        gain.gain.setValueAtTime(0.16, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function speak(text) {
+      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        if (!preferredFemaleVoice) {
+          preferredFemaleVoice = selectFemaleVoice();
+        }
+        const utter = new SpeechSynthesisUtterance(text);
+        if (preferredFemaleVoice) {
+          utter.voice = preferredFemaleVoice;
+          utter.lang = preferredFemaleVoice.lang || 'en-PK';
+        } else {
+          utter.lang = 'en-PK';
+        }
+        // Fresh, young, warm Pakistani teacher tone
+        utter.rate = 0.94;
+        utter.pitch = 1.12;
+        utter.volume = 0.96;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function speakWelcomeOnce() {
+      if (hasSpokenWelcome || !soundEnabled) return;
+      hasSpokenWelcome = true;
+      speak(OPENING_PROMPT);
+    }
+
+    /* =========================================
+       3. Game Logic & Drag/Tap Interactions
+       ========================================= */
+    const playArea = document.getElementById('playArea');
+    const guideLinesGroup = document.getElementById('guideLinesGroup');
+    const connectedLinesGroup = document.getElementById('connectedLinesGroup');
+    const activeLine = document.getElementById('activeLine');
+    const basket = document.getElementById('picnicBasket');
+    const items = Array.from(document.querySelectorAll('.picnic-item'));
+    const progressText = document.getElementById('progressText');
+    const feedbackPill = document.getElementById('feedbackPill');
+    const packedBadges = document.getElementById('packedBadges');
+    const winModal = document.getElementById('winModal');
+    const listenAgainBtn = document.getElementById('listenAgainBtn');
+    const soundToggle = document.getElementById('soundToggle');
+    const resetTopBtn = document.getElementById('resetTopBtn');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+
+    const totalCorrect = 4;
+    const packedSet = new Set();
+    let selectedItem = null;
+    let draggingItem = null;
+
+    function getRelativeCenter(el) {
+      const areaRect = playArea.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left - areaRect.left + r.width / 2,
+        y: r.top - areaRect.top + r.height / 2
+      };
+    }
+
+    function curvePath(p1, p2) {
+      const midX = (p1.x + p2.x) / 2;
+      const arcY = Math.min(p1.y, p2.y) - 24;
+      return `M ${p1.x} ${p1.y} Q ${midX} ${arcY} ${p2.x} ${p2.y}`;
+    }
+
+    function renderLines() {
+      guideLinesGroup.innerHTML = '';
+      connectedLinesGroup.innerHTML = '';
+      const basketCenter = getRelativeCenter(basket);
+
+      items.forEach(item => {
+        const stage = item.querySelector('.item-stage');
+        const start = getRelativeCenter(stage);
+        const pathData = curvePath(start, basketCenter);
+
+        const guide = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        guide.setAttribute('d', pathData);
+        guide.setAttribute('class', 'guide-line');
+        guideLinesGroup.appendChild(guide);
+
+        if (packedSet.has(item.dataset.id)) {
+          const conn = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          conn.setAttribute('d', pathData);
+          conn.setAttribute('class', 'connected-line');
+          connectedLinesGroup.appendChild(conn);
+        }
+      });
+    }
+
+    function showFeedback(text, type = 'neutral') {
+      feedbackPill.textContent = text;
+      feedbackPill.className = 'px-4 py-1.5 rounded-full text-sm sm:text-base font-bold border-2 shadow-sm transition-all ';
+      if (type === 'good') {
+        feedbackPill.className += 'bg-[#e6fffa] text-[#0f766e] border-[#2a9d8f]';
+      } else if (type === 'bad') {
+        feedbackPill.className += 'bg-[#ffe8e8] text-[#9e1111] border-[#d92626]';
+      } else {
+        feedbackPill.className += 'bg-white/85 text-[#7a471f] border-[#ffb703]/70';
+      }
+    }
+
+    function burstConfetti(targetEl, count = 24) {
+      const r = targetEl.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-sprinkle';
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.35;
+        const dist = 60 + Math.random() * 110;
+        el.style.left = cx + 'px';
+        el.style.top = cy + 'px';
+        el.style.width = (10 + Math.random() * 8) + 'px';
+        el.style.height = '6px';
+        el.style.background = sprinkleColors[Math.floor(Math.random() * sprinkleColors.length)];
+        el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        el.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+        el.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1000);
+      }
+    }
+
+    function attemptPack(item) {
+      if (!item || packedSet.has(item.dataset.id)) return;
+      const name = item.dataset.name;
+
+      if (item.dataset.sound === 'a') {
+        packedSet.add(item.dataset.id);
+        item.classList.remove('selected');
+        item.classList.add('packed');
+        selectedItem = null;
+
+        basket.classList.remove('bounce');
+        void basket.offsetWidth;
+        basket.classList.add('bounce');
+
+        const token = document.createElement('span');
+        token.className = 'w-6 h-6 rounded-full bg-gradient-to-b from-[#ffe066] to-[#fb8500] border-2 border-white shadow pop-in';
+        packedBadges.appendChild(token);
+
+        playChime();
+        burstConfetti(basket, 22);
+        showFeedback(`Yay! ${name} starts with the /a/ sound!`, 'good');
+        speak(`Wonderful job! ${name} starts with the a sound!`);
+        progressText.textContent = `${packedSet.size} / ${totalCorrect} Packed`;
+        renderLines();
+
+        if (packedSet.size === totalCorrect) {
+          setTimeout(() => {
+            playFanfare();
+            winModal.classList.remove('hidden');
+            winModal.classList.add('flex');
+            burstConfetti(basket, 42);
+            speak('Hooray! You packed the picnic basket! You found all four a sound things: ant, apple, anchor, and astronaut. I am so proud of you!');
+          }, 680);
+        }
+      } else {
+        item.classList.remove('shake-wrong', 'selected');
+        void item.offsetWidth;
+        item.classList.add('shake-wrong');
+        selectedItem = null;
+        playBoop();
+        // Gentle reminders ONLY — never mention any other letter name
+        const softReminders = [
+          'Hmm, try again! Let us find things that start with the a sound.',
+          'Almost! Listen softly for things that start with the a sound.'
+        ];
+        const msg = softReminders[Math.floor(Math.random() * softReminders.length)];
+        showFeedback(msg.replace(' the a sound', ' the /a/ sound'), 'bad');
+        speak(msg);
+      }
+    }
+
+    function isOverBasket(clientX, clientY) {
+      const r = basket.getBoundingClientRect();
+      return clientX >= r.left - 22 && clientX <= r.right + 22 && clientY >= r.top - 22 && clientY <= r.bottom + 22;
+    }
+
+    items.forEach(item => {
+      item.addEventListener('pointerdown', (e) => {
+        if (packedSet.has(item.dataset.id)) return;
+        e.preventDefault();
+        speakWelcomeOnce();
+        draggingItem = item;
+
+        items.forEach(i => i.classList.remove('selected'));
+        selectedItem = item;
+        item.classList.add('selected');
+
+        const start = getRelativeCenter(item.querySelector('.item-stage'));
+        activeLine.setAttribute('d', `M ${start.x} ${start.y} L ${start.x} ${start.y}`);
+        activeLine.style.display = 'block';
+      });
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!draggingItem) return;
+      const areaRect = playArea.getBoundingClientRect();
+      const start = getRelativeCenter(draggingItem.querySelector('.item-stage'));
+      const curX = e.clientX - areaRect.left;
+      const curY = e.clientY - areaRect.top;
+      activeLine.setAttribute('d', `M ${start.x} ${start.y} Q ${(start.x + curX) / 2} ${Math.min(start.y, curY) - 22} ${curX} ${curY}`);
+
+      if (isOverBasket(e.clientX, e.clientY)) {
+        basket.classList.add('hover-drop');
+      } else {
+        basket.classList.remove('hover-drop');
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!draggingItem) return;
+      activeLine.style.display = 'none';
+      basket.classList.remove('hover-drop');
+
+      if (isOverBasket(e.clientX, e.clientY)) {
+        attemptPack(draggingItem);
+      }
+      draggingItem = null;
+    });
+
+    basket.addEventListener('click', () => {
+      if (selectedItem) {
+        attemptPack(selectedItem);
+      } else {
+        showFeedback('Tap or drag an /a/ picture into the basket!', 'neutral');
+      }
+    });
+
+    listenAgainBtn.addEventListener('click', () => {
+      hasSpokenWelcome = true;
+      if (!soundEnabled) {
+        soundEnabled = true;
+        soundToggle.textContent = 'Voice: ON';
+      }
+      showFeedback('Listen closely — find the 4 things that start with /a/!', 'neutral');
+      speak(OPENING_PROMPT);
+    });
+
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? 'Voice: ON' : 'Voice: OFF';
+      if (!soundEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    function resetGame() {
+      packedSet.clear();
+      selectedItem = null;
+      draggingItem = null;
+
+      items.forEach(item => {
+        item.classList.remove('packed', 'selected', 'shake-wrong');
+      });
+
+      packedBadges.innerHTML = '';
+      progressText.textContent = `0 / ${totalCorrect} Packed`;
+      winModal.classList.add('hidden');
+      winModal.classList.remove('flex');
+      activeLine.style.display = 'none';
+      basket.classList.remove('hover-drop', 'bounce');
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      showFeedback('Drag a line or tap an item, then tap the basket!', 'neutral');
+      renderLines();
+    }
+
+    resetTopBtn.addEventListener('click', resetGame);
+    playAgainBtn.addEventListener('click', resetGame);
+
+    window.addEventListener('resize', () => {
+      resizeSprinkles();
+      renderLines();
+    });
+
+    window.onload = () => {
+      initSprinkles();
+      drawSprinkles();
+      renderLines();
+    };
+  </script>
+</body>
+</html>
